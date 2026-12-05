@@ -3,79 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090B0F">
-  <title>Tư liệu Lịch sử Không quân Việt Nam</title>
+  <meta name="theme-color" content="#131210">
+  <title>Hồ sơ tư liệu lịch sử</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <style>
+    :root { --cx: 50vw; --cy: 30vh; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #090B0F;
-      background-image: radial-gradient(ellipse 85% 45% at 50% -5%, rgba(223, 190, 118, 0.14), transparent 72%);
-      color: #F6F2E9;
+      background-color: #131210;
+      color: #EFECE4;
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       min-height: 100vh;
-      padding: 56px 18px;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 48px 20px;
+      position: relative;
+      overflow-x: hidden;
     }
-    main { width: 100%; max-width: 600px; }
-    header { text-align: center; margin-bottom: 36px; }
-    .emblem-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 16px; }
-    .emblem-line { width: 52px; height: 1px; background: linear-gradient(90deg, transparent, #DFBE76, transparent); opacity: 0.7; }
-    .emblem-star { width: 18px; height: 18px; fill: #DFBE76; }
-    h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.85rem, 6vw, 2.5rem); font-weight: 600; margin-bottom: 8px; }
-    .sub { color: #A4A6AD; font-size: 0.92rem; font-weight: 300; }
-    .cards { display: flex; flex-direction: column; gap: 18px; }
-    a.card {
-      display: block;
-      padding: 1px;
-      border-radius: 15px;
-      background: linear-gradient(155deg, rgba(223, 190, 118, 0.34), rgba(246, 242, 233, 0.06));
-      text-decoration: none;
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(600px circle at var(--cx) var(--cy), rgba(201, 170, 110, 0.11), transparent 70%);
+    }
+    main { position: relative; z-index: 1; width: 100%; max-width: 680px; }
+    .kicker { font-family: 'Newsreader', Georgia, serif; font-style: italic; color: #C9AA6E; margin-bottom: 10px; }
+    h1 { font-family: 'Newsreader', Georgia, serif; font-size: clamp(2rem, 6vw, 3rem); font-weight: 400; letter-spacing: -0.02em; margin-bottom: 28px; }
+    .list { border-top: 1px solid rgba(239, 236, 228, 0.14); }
+    a.row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 14px;
+      border-bottom: 1px solid rgba(239, 236, 228, 0.14);
       color: inherit;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      text-decoration: none;
+      transition: background-color 0.28s ease, padding-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    a.card:hover { transform: translateY(-2px); }
-    .card-inner {
-      background: linear-gradient(180deg, #141922, #0E1218);
-      border-radius: 14px;
-      padding: 24px 24px;
-    }
-    .date { font-family: 'Playfair Display', Georgia, serif; font-style: italic; color: #DFBE76; font-size: 0.95rem; margin-bottom: 6px; }
-    .title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.38rem; font-weight: 600; margin-bottom: 6px; }
-    .meta { color: #A4A6AD; font-size: 0.85rem; font-weight: 300; }
+    a.row:hover { background: rgba(201, 170, 110, 0.06); padding-left: 24px; }
+    .date { font-family: 'Newsreader', Georgia, serif; font-style: italic; color: #C9AA6E; font-size: 0.94rem; margin-bottom: 4px; }
+    .title { font-family: 'Newsreader', Georgia, serif; font-size: 1.48rem; font-weight: 500; }
+    .meta { color: #9B9589; font-size: 0.86rem; font-weight: 300; margin-top: 4px; }
+    .arrow { color: #C9AA6E; font-size: 1.2rem; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+    a.row:hover .arrow { transform: translateX(5px); }
   </style>
 </head>
 <body>
+  <div class="ambient" aria-hidden="true"></div>
   <main>
-    <header>
-      <div class="emblem-row" aria-hidden="true">
-        <span class="emblem-line"></span>
-        <svg class="emblem-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-        <span class="emblem-line"></span>
-      </div>
-      <h1>Hồ sơ tư liệu lịch sử</h1>
-      <p class="sub">Chọn chuyên đề để mở phòng chiếu video tư liệu</p>
-    </header>
-    <div class="cards">
-      <a class="card" href="./1/">
-        <div class="card-inner">
-          <div class="date">Ngày 4 tháng 4 năm 1965</div>
+    <p class="kicker">Mục lục lưu trữ</p>
+    <h1>Hồ sơ tư liệu lịch sử</h1>
+    <div class="list">
+      <a class="row" href="./1/">
+        <div>
+          <div class="date">04 tháng 4 năm 1965</div>
           <div class="title">Trận không chiến Cầu Hàm Rồng</div>
-          <div class="meta">3 thước phim tư liệu</div>
+          <div class="meta">3 video tư liệu</div>
         </div>
+        <span class="arrow" aria-hidden="true">→</span>
       </a>
-      <a class="card" href="./2/">
-        <div class="card-inner">
+      <a class="row" href="./2/">
+        <div>
           <div class="date">Tháng 12 năm 1972</div>
           <div class="title">Chiến dịch Điện Biên Phủ trên không</div>
-          <div class="meta">1 thước phim tư liệu</div>
+          <div class="meta">1 video tư liệu</div>
         </div>
+        <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
   </main>
+  <script>
+    window.addEventListener('pointermove', function (e) {
+      document.documentElement.style.setProperty('--cx', e.clientX + 'px');
+      document.documentElement.style.setProperty('--cy', e.clientY + 'px');
+    }, { passive: true });
+  </script>
 </body>
 </html>

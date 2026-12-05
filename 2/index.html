@@ -4,21 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#090B0F">
-  <title>Chiến dịch Điện Biên Phủ trên không (1972) — Tư liệu lịch sử</title>
+  <meta name="theme-color" content="#131210">
+  <title>Chiến dịch Điện Biên Phủ trên không — Tư liệu 1972</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-obsidian: #090B0F;
-      --gold: #DFBE76;
-      --gold-soft: rgba(223, 190, 118, 0.28);
-      --ivory: #F6F2E9;
-      --silver: #A4A6AD;
-      --hairline: rgba(246, 242, 233, 0.09);
-      --shadow-deep: 0 28px 64px rgba(0, 0, 0, 0.62);
-      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #131210;
+      --surface: #1A1916;
+      --ink: #EFECE4;
+      --ink-muted: #9B9589;
+      --brass: #C9AA6E;
+      --crimson: #B83B2E;
+      --rule: rgba(239, 236, 228, 0.12);
+      --rule-strong: rgba(201, 170, 110, 0.34);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --cx: 50vw;
+      --cy: 20vh;
     }
 
     * {
@@ -28,135 +31,293 @@
     }
 
     body {
-      background-color: var(--bg-obsidian);
-      background-image:
-        radial-gradient(ellipse 85% 44% at 50% -6%, rgba(223, 190, 118, 0.16) 0%, rgba(223, 190, 118, 0.03) 48%, transparent 75%),
-        radial-gradient(circle at 50% 100%, rgba(158, 42, 43, 0.09) 0%, transparent 55%);
-      color: var(--ivory);
+      background-color: var(--bg);
+      color: var(--ink);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
+      font-weight: 400;
+      line-height: 1.62;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      padding: 44px 18px 64px;
+      overflow-x: hidden;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
+    .ambient-light {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 0;
+      background: radial-gradient(
+        620px circle at var(--cx) var(--cy),
+        rgba(201, 170, 110, 0.11),
+        rgba(184, 59, 46, 0.03) 42%,
+        transparent 72%
+      );
     }
 
-    .container {
-      position: relative;
-      z-index: 1;
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 720px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
 
-    .masthead {
-      text-align: center;
-      margin-bottom: 34px;
-      animation: settleIn 0.8s var(--ease-silk) both;
+    .grain-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    .emblem-row {
+    .cursor-ring,
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0);
+      will-change: transform, width, height, opacity;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--brass);
+      transition: opacity 0.25s ease;
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 170, 110, 0.52);
+      background: rgba(201, 170, 110, 0.03);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      margin-bottom: 18px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      transition: width 0.28s var(--ease), height 0.28s var(--ease), margin 0.28s var(--ease), background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
     }
 
-    .emblem-line {
-      width: 56px;
+    .cursor-ring.is-active {
+      width: 50px;
+      height: 50px;
+      margin-left: -25px;
+      margin-top: -25px;
+      border-color: var(--brass);
+      background: rgba(201, 170, 110, 0.11);
+    }
+
+    .cursor-ring.is-video {
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border-color: rgba(239, 236, 228, 0.7);
+      background: rgba(19, 18, 16, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-ring, .cursor-dot { display: none; }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 72px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      position: relative;
+    }
+
+    .top-bar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      opacity: 0.7;
+      background: radial-gradient(240px circle at var(--bar-x, 50%) 50%, var(--brass), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
     }
 
-    .emblem-star {
-      width: 18px;
-      height: 18px;
-      fill: var(--gold);
-      filter: drop-shadow(0 0 10px rgba(223, 190, 118, 0.35));
+    .top-bar:hover::after {
+      opacity: 1;
     }
 
-    .date-stamp {
-      font-family: 'Playfair Display', Georgia, serif;
+    .archive-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .archive-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(184, 59, 46, 0.22);
+      transition: transform 0.3s var(--ease), box-shadow 0.3s ease;
+    }
+
+    .top-bar:hover .archive-dot {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 5px rgba(184, 59, 46, 0.3);
+    }
+
+    .hero {
+      margin-bottom: 36px;
+    }
+
+    .hero-date {
+      font-family: 'Newsreader', Georgia, serif;
       font-style: italic;
-      font-size: 1.02rem;
-      color: var(--gold);
-      letter-spacing: 0.03em;
-      margin-bottom: 10px;
+      font-size: 1.06rem;
+      color: var(--brass);
+      margin-bottom: 12px;
+      display: inline-block;
+      transition: transform 0.3s var(--ease), color 0.25s ease;
+    }
+
+    .hero-date:hover {
+      transform: translateX(4px);
+      color: var(--ink);
     }
 
     h1 {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 600;
-      font-size: clamp(1.95rem, 6.2vw, 2.75rem);
-      line-height: 1.18;
-      letter-spacing: -0.01em;
-      color: var(--ivory);
-      margin-bottom: 14px;
-    }
-
-    .epigraph {
-      color: var(--silver);
-      font-size: 0.94rem;
-      font-weight: 300;
-      max-width: 46ch;
-      margin: 0 auto;
-    }
-
-    .plate {
-      border-radius: 16px;
-      padding: 1px;
-      background: linear-gradient(160deg, rgba(223, 190, 118, 0.38) 0%, rgba(246, 242, 233, 0.09) 40%, rgba(246, 242, 233, 0.04) 100%);
-      box-shadow: var(--shadow-deep);
-      animation: settleIn 0.85s var(--ease-silk) 0.12s both;
-    }
-
-    .plate-inner {
-      background: linear-gradient(180deg, #141922 0%, #0E1218 100%);
-      border-radius: 15px;
-      padding: 24px 20px 18px;
-    }
-
-    .plate-header {
-      text-align: center;
+      font-family: 'Newsreader', Georgia, serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-size: clamp(2.1rem, 6.6vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.022em;
+      color: var(--ink);
       margin-bottom: 18px;
     }
 
-    .plate-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 600;
-      font-size: clamp(1.28rem, 4.2vw, 1.55rem);
-      line-height: 1.28;
-      color: var(--ivory);
+    .word-hover {
+      display: inline-block;
+      transition: transform 0.32s var(--ease), color 0.25s ease;
+      cursor: default;
     }
 
-    .stage-wrap {
-      border-radius: 10px;
+    .word-hover:hover {
+      transform: translateY(-3px);
+      color: var(--brass);
+    }
+
+    .hero-lead {
+      font-size: 0.96rem;
+      color: var(--ink-muted);
+      font-weight: 300;
+      max-width: 50ch;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .video-block {
+      position: relative;
+      border-radius: 6px;
+      padding: 24px 20px 20px;
+      background-color: var(--surface);
+      border: 1px solid var(--rule);
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: border-color 0.3s ease, box-shadow 0.35s ease;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background-color: #050608;
+    }
+
+    .video-block::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(201, 170, 110, 0.13),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 0;
+    }
+
+    .video-block:hover {
+      border-color: var(--rule-strong);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.45);
+    }
+
+    .video-block:hover::before {
+      opacity: 1;
+    }
+
+    .video-block > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .block-head {
+      margin-bottom: 18px;
+    }
+
+    .block-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-optical-sizing: auto;
+      font-weight: 500;
+      font-size: clamp(1.36rem, 4.2vw, 1.78rem);
+      line-height: 1.24;
+      letter-spacing: -0.012em;
+      color: var(--ink);
+      transition: color 0.25s ease;
+    }
+
+    .video-block:hover .block-title {
+      color: #FFFFFF;
     }
 
     .stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background-color: #050608;
+      background-color: #090807;
+      border-radius: 4px;
       overflow: hidden;
+      border: 1px solid rgba(239, 236, 228, 0.08);
     }
 
     .stage iframe {
@@ -174,7 +335,7 @@
       height: 100%;
       border: 0;
       padding: 0;
-      background: #050608;
+      background: #090807;
       cursor: pointer;
       display: block;
     }
@@ -184,175 +345,200 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      filter: brightness(0.84) contrast(1.05) saturate(0.92);
       transform: scale(1.01);
-      filter: brightness(0.84) contrast(1.06) saturate(0.94);
-      transition: transform 0.65s var(--ease-silk), filter 0.35s ease;
+      transition: transform 0.7s var(--ease), filter 0.38s ease;
     }
 
     .poster-btn::after {
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(circle at center, rgba(9, 11, 15, 0.1) 25%, rgba(9, 11, 15, 0.56) 100%),
-        linear-gradient(180deg, transparent 58%, rgba(9, 11, 15, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(19, 18, 16, 0.06) 0%, rgba(19, 18, 16, 0.56) 100%);
       pointer-events: none;
     }
 
     .poster-btn:hover img,
     .poster-btn:focus-visible img {
-      transform: scale(1.04);
-      filter: brightness(0.94) contrast(1.06) saturate(1.02);
+      transform: scale(1.055);
+      filter: brightness(0.95) contrast(1.06) saturate(1.02);
     }
 
     .poster-btn:focus-visible {
-      outline: 2px solid var(--gold);
+      outline: 2px solid var(--brass);
       outline-offset: -2px;
     }
 
-    .play-medallion {
+    .play-disc {
       position: absolute;
       left: 50%;
       top: 50%;
       z-index: 2;
-      transform: translate(-50%, -50%);
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
+      margin-left: -36px;
+      margin-top: -36px;
       border-radius: 50%;
-      background: rgba(12, 15, 22, 0.56);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(223, 190, 118, 0.8);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(223, 190, 118, 0.08);
+      background: rgba(19, 18, 16, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(239, 236, 228, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.3s var(--ease-silk), background-color 0.25s ease, box-shadow 0.3s ease;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.28s var(--ease), box-shadow 0.3s ease;
+      will-change: transform;
     }
 
-    .poster-btn:hover .play-medallion {
-      transform: translate(-50%, -50%) scale(1.08);
-      background: rgba(223, 190, 118, 0.22);
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.68), 0 0 0 10px rgba(223, 190, 118, 0.12);
+    .poster-btn:hover .play-disc {
+      background: var(--crimson);
+      border-color: rgba(239, 236, 228, 0.9);
+      box-shadow: 0 12px 32px rgba(184, 59, 46, 0.45);
     }
 
-    .play-medallion svg {
-      width: 26px;
-      height: 26px;
-      fill: var(--ivory);
+    .play-disc svg {
+      width: 23px;
+      height: 23px;
+      fill: var(--ink);
       margin-left: 3px;
     }
 
-    .plate-footer {
+    .block-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       margin-top: 16px;
       padding-top: 14px;
-      border-top: 1px solid var(--hairline);
+      border-top: 1px solid var(--rule);
     }
 
-    .duration-note {
+    .foot-note {
       font-size: 0.83rem;
-      color: var(--silver);
+      color: var(--ink-muted);
       font-weight: 300;
     }
 
-    .yt-btn {
+    .yt-action {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 15px;
-      min-height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(223, 190, 118, 0.07);
-      color: var(--gold);
+      gap: 8px;
+      padding: 9px 16px;
+      min-height: 40px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      color: var(--ink);
       text-decoration: none;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       font-weight: 500;
-      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      overflow: hidden;
+      transition: color 0.28s ease, border-color 0.28s ease, transform 0.22s var(--ease);
       white-space: nowrap;
     }
 
-    .yt-btn:hover,
-    .yt-btn:focus-visible {
-      background: rgba(223, 190, 118, 0.18);
-      border-color: var(--gold);
-      color: var(--ivory);
-      outline: none;
+    .yt-action::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--brass);
+      transform: translateY(102%);
+      transition: transform 0.34s var(--ease);
+      z-index: 0;
     }
 
-    .yt-btn svg {
+    .yt-action span,
+    .yt-action svg {
+      position: relative;
+      z-index: 1;
+    }
+
+    .yt-action svg {
       width: 14px;
       height: 14px;
       fill: currentColor;
-      flex-shrink: 0;
+      transition: transform 0.3s var(--ease);
     }
 
-    @keyframes settleIn {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .yt-action:hover,
+    .yt-action:focus-visible {
+      color: #131210;
+      border-color: var(--brass);
+      outline: none;
     }
 
-    @media (min-width: 600px) {
-      .plate-inner {
+    .yt-action:hover::before,
+    .yt-action:focus-visible::before {
+      transform: translateY(0);
+    }
+
+    .yt-action:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    @media (min-width: 640px) {
+      .shell {
+        padding: 44px 28px 80px;
+      }
+      .video-block {
         padding: 28px 28px 22px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .masthead, .plate {
-        animation: none;
-      }
-      .poster-btn img, .play-medallion, .yt-btn {
-        transition: none;
-      }
+      #bgCanvas, .cursor-ring, .cursor-dot, .ambient-light { display: none; }
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="masthead">
-      <div class="emblem-row" aria-hidden="true">
-        <span class="emblem-line"></span>
-        <svg class="emblem-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-        <span class="emblem-line"></span>
+  <div class="ambient-light" aria-hidden="true"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="grain-layer" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <main class="shell">
+    <div class="top-bar" id="topBar">
+      <div class="archive-tag">
+        <span class="archive-dot" aria-hidden="true"></span>
+        <span>Hồ sơ tư liệu 1972</span>
       </div>
-      <p class="date-stamp">Tháng 12 năm 1972</p>
-      <h1>Chiến dịch Điện Biên Phủ trên không</h1>
-      <p class="epigraph">Hồ sơ tư liệu toàn cảnh 12 ngày đêm bảo vệ bầu trời Hà Nội và Hải Phòng.</p>
+      <span>Hà Nội — Hải Phòng</span>
+    </div>
+
+    <header class="hero">
+      <span class="hero-date">Tháng 12 năm 1972</span>
+      <h1>
+        <span class="word-hover">Chiến</span>
+        <span class="word-hover">dịch</span><br>
+        <span class="word-hover">Điện</span>
+        <span class="word-hover">Biên</span>
+        <span class="word-hover">Phủ</span>
+        <span class="word-hover">trên</span>
+        <span class="word-hover">không</span>
+      </h1>
+      <p class="hero-lead">Thước phim tư liệu tái hiện trọn vẹn 12 ngày đêm lịch sử bảo vệ bầu trời Thủ đô Hà Nội và thành phố Hải Phòng cuối tháng 12 năm 1972.</p>
     </header>
 
-    <article class="plate">
-      <div class="plate-inner">
-        <div class="plate-header">
-          <h2 class="plate-title">Thông tin về sự kiện lịch sử</h2>
-        </div>
-        <div class="stage-wrap">
-          <div class="stage" id="playerStage" data-video-id="aQLz6uG0BFs" data-title="Thông tin về sự kiện lịch sử">
-            <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
-              <img src="https://i.ytimg.com/vi/aQLz6uG0BFs/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử">
-              <span class="play-medallion" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </span>
-            </button>
-          </div>
-        </div>
-        <div class="plate-footer">
-          <span class="duration-note">Thời lượng khoảng 40 phút</span>
-          <a class="yt-btn" href="https://www.youtube.com/watch?v=aQLz6uG0BFs" target="_blank" rel="noopener noreferrer">
-            Mở trên YouTube
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
-          </a>
-        </div>
+    <article class="video-block tilt-card">
+      <div class="block-head">
+        <h2 class="block-title">Thông tin về sự kiện lịch sử</h2>
+      </div>
+      <div class="stage" id="playerStage" data-video-id="aQLz6uG0BFs" data-title="Thông tin về sự kiện lịch sử">
+        <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
+          <img src="https://i.ytimg.com/vi/aQLz6uG0BFs/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử">
+          <span class="play-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </span>
+        </button>
+      </div>
+      <div class="block-foot">
+        <span class="foot-note">Thời lượng khoảng 40 phút — Chạm khung hình để xem</span>
+        <a class="yt-action magnetic" href="https://www.youtube.com/watch?v=aQLz6uG0BFs" target="_blank" rel="noopener noreferrer">
+          <span>Mở trên YouTube</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
+        </a>
       </div>
     </article>
   </main>
@@ -360,29 +546,248 @@
   <script>
     (function () {
       var stage = document.getElementById('playerStage');
-      if (!stage) return;
-      var id = stage.getAttribute('data-video-id');
-      var title = stage.getAttribute('data-title');
-      var img = stage.querySelector('img');
-      if (img && id) {
-        var hiRes = new Image();
-        hiRes.onload = function () {
-          if (hiRes.naturalWidth > 200) img.src = hiRes.src;
-        };
-        hiRes.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+      if (stage) {
+        var id = stage.getAttribute('data-video-id');
+        var title = stage.getAttribute('data-title');
+        var img = stage.querySelector('img');
+        if (img && id) {
+          var hiRes = new Image();
+          hiRes.onload = function () {
+            if (hiRes.naturalWidth > 200) img.src = hiRes.src;
+          };
+          hiRes.src = 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
+        }
+        var btn = stage.querySelector('.poster-btn');
+        if (btn) {
+          var disc = btn.querySelector('.play-disc');
+          btn.addEventListener('pointermove', function (e) {
+            if (!disc || e.pointerType !== 'mouse') return;
+            var r = btn.getBoundingClientRect();
+            var dx = Math.max(-28, Math.min(28, (e.clientX - (r.left + r.width / 2)) * 0.14));
+            var dy = Math.max(-20, Math.min(20, (e.clientY - (r.top + r.height / 2)) * 0.14));
+            disc.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(1.06)';
+          });
+          btn.addEventListener('pointerleave', function () {
+            if (disc) disc.style.transform = 'translate3d(0,0,0) scale(1)';
+          });
+          btn.addEventListener('click', function () {
+            var iframe = document.createElement('iframe');
+            iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+            iframe.title = title;
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+            iframe.setAttribute('allowfullscreen', '');
+            stage.innerHTML = '';
+            stage.appendChild(iframe);
+          });
+        }
       }
-      var btn = stage.querySelector('.poster-btn');
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        var iframe = document.createElement('iframe');
-        iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
-        iframe.title = title;
-        iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
-        iframe.setAttribute('allowfullscreen', '');
-        stage.innerHTML = '';
-        stage.appendChild(iframe);
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      var mouse = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.25, active: false };
+      var ringPos = { x: mouse.x, y: mouse.y };
+      var dotEl = document.getElementById('cursorDot');
+      var ringEl = document.getElementById('cursorRing');
+      var topBar = document.getElementById('topBar');
+      var isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      window.addEventListener('pointermove', function (e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+        document.documentElement.style.setProperty('--cx', e.clientX + 'px');
+        document.documentElement.style.setProperty('--cy', e.clientY + 'px');
+        if (topBar) {
+          var br = topBar.getBoundingClientRect();
+          topBar.style.setProperty('--bar-x', (e.clientX - br.left) + 'px');
+        }
+        if (isFinePointer && dotEl && ringEl) {
+          dotEl.style.opacity = '1';
+          ringEl.style.opacity = '1';
+          dotEl.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+        }
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', function () {
+        mouse.active = false;
+        if (dotEl && ringEl) {
+          dotEl.style.opacity = '0';
+          ringEl.style.opacity = '0';
+        }
       });
+
+      if (isFinePointer && ringEl) {
+        document.querySelectorAll('a, button, .word-hover, .hero-date').forEach(function (el) {
+          el.addEventListener('mouseenter', function () {
+            if (el.classList.contains('poster-btn')) {
+              ringEl.classList.add('is-video');
+              ringEl.textContent = 'XEM';
+            } else {
+              ringEl.classList.add('is-active');
+            }
+          });
+          el.addEventListener('mouseleave', function () {
+            ringEl.classList.remove('is-active', 'is-video');
+            ringEl.textContent = '';
+          });
+        });
+      }
+
+      document.querySelectorAll('.tilt-card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var x = e.clientX - r.left;
+          var y = e.clientY - r.top;
+          card.style.setProperty('--mx', x + 'px');
+          card.style.setProperty('--my', y + 'px');
+          if (e.pointerType === 'mouse' && !card.querySelector('iframe')) {
+            var rx = ((y / r.height) - 0.5) * -3.4;
+            var ry = ((x / r.width) - 0.5) * 3.4;
+            card.style.transform = 'perspective(1100px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+          }
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease';
+          card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+          setTimeout(function () { card.style.transition = 'border-color 0.3s ease, box-shadow 0.35s ease'; }, 550);
+        });
+      });
+
+      if (isFinePointer) {
+        document.querySelectorAll('.magnetic').forEach(function (el) {
+          el.addEventListener('pointermove', function (e) {
+            var r = el.getBoundingClientRect();
+            var dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+            var dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+            el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+          });
+          el.addEventListener('pointerleave', function () {
+            el.style.transform = 'translate3d(0,0,0)';
+          });
+        });
+      }
+
+      var canvas = document.getElementById('bgCanvas');
+      var ctx = canvas ? canvas.getContext('2d') : null;
+      if (!ctx) return;
+
+      var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var particles = [];
+      var ripples = [];
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var count = Math.min(54, Math.max(24, Math.floor((W * H) / 26000)));
+        if (particles.length === 0) {
+          for (var i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.5) * 0.28,
+              vy: (Math.random() - 0.5) * 0.28,
+              r: 1 + Math.random() * 1.4,
+              baseAlpha: 0.14 + Math.random() * 0.22
+            });
+          }
+        }
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      window.addEventListener('pointerdown', function (e) {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 4, maxR: 86, alpha: 0.42 });
+      }, { passive: true });
+
+      function tick() {
+        if (!document.hidden) {
+          ctx.clearRect(0, 0, W, H);
+          if (isFinePointer && ringEl && mouse.active) {
+            ringPos.x += (mouse.x - ringPos.x) * 0.18;
+            ringPos.y += (mouse.y - ringPos.y) * 0.18;
+            ringEl.style.transform = 'translate3d(' + ringPos.x.toFixed(1) + 'px,' + ringPos.y.toFixed(1) + 'px,0)';
+          }
+
+          var nearCursor = [];
+          for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            if (mouse.active) {
+              var dx = p.x - mouse.x;
+              var dy = p.y - mouse.y;
+              var dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 165 && dist > 1) {
+                var force = (165 - dist) / 165;
+                p.vx += (dx / dist) * force * 0.085;
+                p.vy += (dy / dist) * force * 0.085;
+                nearCursor.push({ p: p, dist: dist });
+              }
+            }
+            p.vx *= 0.965;
+            p.vy *= 0.965;
+            p.x += p.vx + (Math.sin(p.y * 0.008) * 0.08);
+            p.y += p.vy - 0.06;
+
+            if (p.x < -10) p.x = W + 10;
+            if (p.x > W + 10) p.x = -10;
+            if (p.y < -10) p.y = H + 10;
+            if (p.y > H + 10) p.y = -10;
+
+            var glowBoost = 0;
+            if (mouse.active) {
+              var md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+              if (md < 180) glowBoost = (1 - md / 180) * 0.55;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + glowBoost * 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(201, 170, 110,' + (p.baseAlpha + glowBoost).toFixed(3) + ')';
+            ctx.fill();
+          }
+
+          for (var a = 0; a < nearCursor.length; a++) {
+            var itemA = nearCursor[a];
+            ctx.beginPath();
+            ctx.moveTo(itemA.p.x, itemA.p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = 'rgba(201, 170, 110,' + ((1 - itemA.dist / 165) * 0.16).toFixed(3) + ')';
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+
+            for (var b = a + 1; b < nearCursor.length; b++) {
+              var itemB = nearCursor[b];
+              var pd = Math.hypot(itemA.p.x - itemB.p.x, itemA.p.y - itemB.p.y);
+              if (pd < 110) {
+                ctx.beginPath();
+                ctx.moveTo(itemA.p.x, itemA.p.y);
+                ctx.lineTo(itemB.p.x, itemB.p.y);
+                ctx.strokeStyle = 'rgba(239, 236, 228,' + ((1 - pd / 110) * 0.12).toFixed(3) + ')';
+                ctx.lineWidth = 0.6;
+                ctx.stroke();
+              }
+            }
+          }
+
+          for (var k = ripples.length - 1; k >= 0; k--) {
+            var rp = ripples[k];
+            rp.r += (rp.maxR - rp.r) * 0.12 + 1.1;
+            rp.alpha *= 0.91;
+            if (rp.alpha < 0.015) {
+              ripples.splice(k, 1);
+              continue;
+            }
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(201, 170, 110,' + rp.alpha.toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
