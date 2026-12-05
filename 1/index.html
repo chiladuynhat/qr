@@ -4,20 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Trận không chiến Cầu Hàm Rồng (04/04/1965) — Tư liệu video</title>
+  <meta name="theme-color" content="#090B0F">
+  <title>Trận không chiến Cầu Hàm Rồng (1965) — Tư liệu lịch sử</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Spectral:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #121820;
-      --bg-panel: #1A232E;
-      --bg-panel-hover: #202B38;
-      --border-line: #2B394A;
-      --text-primary: #F2EFE9;
-      --text-secondary: #9FB1C3;
-      --accent-gold: #DCA63E;
-      --accent-red: #C5372A;
+      --bg-obsidian: #090B0F;
+      --bg-surface: #11151C;
+      --bg-elevated: #161C25;
+      --gold: #DFBE76;
+      --gold-soft: rgba(223, 190, 118, 0.28);
+      --gold-faint: rgba(223, 190, 118, 0.1);
+      --ivory: #F6F2E9;
+      --silver: #A4A6AD;
+      --hairline: rgba(246, 242, 233, 0.09);
+      --shadow-deep: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -26,98 +30,224 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 85% 42% at 50% -6%, rgba(223, 190, 118, 0.15) 0%, rgba(223, 190, 118, 0.03) 48%, transparent 75%),
+        radial-gradient(circle at 50% 100%, rgba(158, 42, 43, 0.08) 0%, transparent 55%);
+      color: var(--ivory);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      padding: 40px 18px 68px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle archival film grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
     }
 
     .container {
-      max-width: 640px;
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
       margin: 0 auto;
     }
 
+    /* Ceremonial Museum Masthead */
     .masthead {
-      border-left: 3px solid var(--accent-gold);
-      padding-left: 16px;
-      margin-bottom: 28px;
+      text-align: center;
+      margin-bottom: 36px;
+      animation: settleIn 0.8s var(--ease-silk) both;
     }
 
-    .date-line {
-      color: var(--accent-gold);
-      font-size: 0.875rem;
-      font-weight: 500;
-      margin-bottom: 4px;
+    .emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .emblem-line {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.7;
+    }
+
+    .emblem-star {
+      width: 18px;
+      height: 18px;
+      fill: var(--gold);
+      filter: drop-shadow(0 0 10px rgba(223, 190, 118, 0.35));
+    }
+
+    .date-stamp {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-family: 'Spectral', Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1.55rem, 5.2vw, 2.05rem);
-      line-height: 1.22;
-      color: var(--text-primary);
-      margin-bottom: 8px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.95rem, 6.2vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ivory);
+      margin-bottom: 14px;
     }
 
-    .intro {
-      color: var(--text-secondary);
-      font-size: 0.925rem;
-      max-width: 58ch;
+    .epigraph {
+      color: var(--silver);
+      font-size: 0.94rem;
+      font-weight: 300;
+      max-width: 48ch;
+      margin: 0 auto 26px;
     }
 
-    .video-list {
+    /* Quick Chapter Navigation */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 34px;
+      animation: settleIn 0.85s var(--ease-silk) 0.08s both;
+    }
+
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      min-height: 40px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--hairline);
+      color: var(--silver);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 400;
+      transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, transform 0.25s var(--ease-silk);
+    }
+
+    .chapter-pill .roman {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      color: var(--gold);
+      font-size: 0.9rem;
+    }
+
+    .chapter-pill:hover,
+    .chapter-pill:focus-visible {
+      border-color: var(--gold-soft);
+      background: var(--gold-faint);
+      color: var(--ivory);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    /* Curated Video Screening Plates */
+    .screening-list {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 30px;
     }
 
-    .video-item {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border-line);
-      border-radius: 10px;
-      overflow: hidden;
+    .plate {
+      position: relative;
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(160deg, rgba(223, 190, 118, 0.34) 0%, rgba(246, 242, 233, 0.08) 38%, rgba(246, 242, 233, 0.04) 100%);
+      box-shadow: var(--shadow-deep);
+      scroll-margin-top: 24px;
+      animation: settleIn 0.85s var(--ease-silk) both;
     }
 
-    .item-header {
+    .plate:nth-child(1) { animation-delay: 0.12s; }
+    .plate:nth-child(2) { animation-delay: 0.2s; }
+    .plate:nth-child(3) { animation-delay: 0.28s; }
+
+    .plate-inner {
+      background: linear-gradient(180deg, #141922 0%, #0E1218 100%);
+      border-radius: 15px;
+      padding: 22px 20px 18px;
+    }
+
+    .plate-header {
       display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding: 16px 18px 14px;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
-    .seq-num {
+    .roman-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
-      border-radius: 50%;
-      background-color: rgba(220, 166, 62, 0.16);
-      border: 1px solid rgba(220, 166, 62, 0.45);
-      color: var(--accent-gold);
-      font-size: 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--gold-soft);
+      background: linear-gradient(145deg, rgba(223, 190, 118, 0.15), rgba(223, 190, 118, 0.03));
+      font-family: 'Playfair Display', Georgia, serif;
       font-weight: 600;
-      transform: translateY(-1px);
+      font-size: 1.02rem;
+      color: var(--gold);
     }
 
-    .item-title {
-      font-family: 'Spectral', Georgia, serif;
+    .plate-title-group {
+      min-width: 0;
+    }
+
+    .part-label {
+      font-size: 0.78rem;
+      color: var(--silver);
+      margin-bottom: 2px;
+      font-weight: 400;
+    }
+
+    .plate-title {
+      font-family: 'Playfair Display', Georgia, serif;
       font-weight: 600;
-      font-size: 1.22rem;
-      line-height: 1.3;
-      color: var(--text-primary);
+      font-size: clamp(1.22rem, 4vw, 1.45rem);
+      line-height: 1.28;
+      color: var(--ivory);
+    }
+
+    /* Cinema Frame */
+    .stage-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: #050608;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
     }
 
     .stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background-color: #0B0F14;
+      background-color: #050608;
       overflow: hidden;
     }
 
@@ -136,7 +266,7 @@
       height: 100%;
       border: 0;
       padding: 0;
-      background: #0B0F14;
+      background: #050608;
       cursor: pointer;
       display: block;
     }
@@ -146,89 +276,141 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: brightness(0.88) contrast(1.04);
-      transition: filter 0.2s ease;
+      transform: scale(1.01);
+      filter: brightness(0.84) contrast(1.06) saturate(0.94);
+      transition: transform 0.65s var(--ease-silk), filter 0.35s ease;
+    }
+
+    .poster-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(9, 11, 15, 0.1) 25%, rgba(9, 11, 15, 0.56) 100%),
+        linear-gradient(180deg, transparent 58%, rgba(9, 11, 15, 0.72) 100%);
+      pointer-events: none;
     }
 
     .poster-btn:hover img,
     .poster-btn:focus-visible img {
-      filter: brightness(0.98) contrast(1.04);
+      transform: scale(1.04);
+      filter: brightness(0.94) contrast(1.06) saturate(1.02);
     }
 
     .poster-btn:focus-visible {
-      outline: 2px solid var(--accent-gold);
+      outline: 2px solid var(--gold);
       outline-offset: -2px;
     }
 
-    .play-badge {
+    /* Frosted Gold-Rimmed Play Medallion */
+    .play-medallion {
       position: absolute;
       left: 50%;
       top: 50%;
+      z-index: 2;
       transform: translate(-50%, -50%);
-      width: 64px;
-      height: 46px;
-      border-radius: 10px;
-      background-color: rgba(197, 55, 42, 0.94);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(12, 15, 22, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(223, 190, 118, 0.78);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(223, 190, 118, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.18s ease, background-color 0.18s ease;
+      transition: transform 0.3s var(--ease-silk), background-color 0.25s ease, box-shadow 0.3s ease;
     }
 
-    .poster-btn:hover .play-badge {
-      transform: translate(-50%, -50%) scale(1.06);
-      background-color: #D83E30;
+    .poster-btn:hover .play-medallion {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(223, 190, 118, 0.22);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.68), 0 0 0 10px rgba(223, 190, 118, 0.12);
     }
 
-    .play-badge svg {
+    .play-medallion svg {
       width: 24px;
       height: 24px;
-      fill: #FFFFFF;
-      margin-left: 2px;
+      fill: var(--ivory);
+      margin-left: 3px;
     }
 
-    .item-footer {
+    /* Plate Footer */
+    .plate-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 18px;
-      border-top: 1px solid var(--border-line);
-      background-color: rgba(11, 15, 20, 0.35);
+      margin-top: 15px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
     }
 
-    .hint-text {
+    .tap-cue {
       font-size: 0.82rem;
-      color: var(--text-secondary);
+      color: var(--silver);
+      font-weight: 300;
     }
 
-    .yt-link {
+    .yt-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      color: var(--accent-gold);
+      gap: 7px;
+      padding: 8px 15px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(223, 190, 118, 0.07);
+      color: var(--gold);
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 500;
-      padding: 4px 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      white-space: nowrap;
     }
 
-    .yt-link:hover,
-    .yt-link:focus-visible {
-      text-decoration: underline;
+    .yt-btn:hover,
+    .yt-btn:focus-visible {
+      background: rgba(223, 190, 118, 0.18);
+      border-color: var(--gold);
+      color: var(--ivory);
+      outline: none;
     }
 
-    .yt-link svg {
-      width: 15px;
-      height: 15px;
+    .yt-btn svg {
+      width: 14px;
+      height: 14px;
       fill: currentColor;
       flex-shrink: 0;
     }
 
+    @keyframes settleIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 54px 24px 80px;
+      }
+      .plate-inner {
+        padding: 26px 26px 20px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .poster-btn img,
-      .play-badge {
+      html { scroll-behavior: auto; }
+      .masthead, .chapter-nav, .plate {
+        animation: none;
+      }
+      .poster-btn img, .play-medallion, .chapter-pill, .yt-btn {
         transition: none;
       }
     }
@@ -237,75 +419,107 @@
 <body>
   <main class="container">
     <header class="masthead">
-      <p class="date-line">Ngày 4 tháng 4 năm 1965</p>
+      <div class="emblem-row" aria-hidden="true">
+        <span class="emblem-line"></span>
+        <svg class="emblem-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+        <span class="emblem-line"></span>
+      </div>
+      <p class="date-stamp">Ngày 4 tháng 4 năm 1965</p>
       <h1>Trận không chiến Cầu Hàm Rồng</h1>
-      <p class="intro">Bộ tư liệu gồm 3 phần video theo trình tự tìm hiểu sự kiện. Chạm vào khung hình để phát trực tiếp hoặc mở bằng YouTube.</p>
+      <p class="epigraph">Hồ sơ tư liệu gồm 3 thước phim theo trình tự lịch sử, tái hiện chiến công đầu tiên của Không quân Nhân dân Việt Nam trên bầu trời Thanh Hóa.</p>
     </header>
 
-    <section class="video-list" aria-label="Danh sách video tư liệu">
-      <article class="video-item">
-        <div class="item-header">
-          <span class="seq-num">1</span>
-          <h2 class="item-title">Thông tin về sự kiện lịch sử</h2>
-        </div>
-        <div class="stage" data-video-id="RO9MnZtPu54" data-title="Thông tin về sự kiện lịch sử">
-          <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
-            <img src="https://i.ytimg.com/vi/RO9MnZtPu54/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử" loading="eager">
-            <span class="play-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </span>
-          </button>
-        </div>
-        <div class="item-footer">
-          <span class="hint-text">Phần 1 / 3</span>
-          <a class="yt-link" href="https://www.youtube.com/watch?v=RO9MnZtPu54" target="_blank" rel="noopener noreferrer">
-            Mở trên YouTube
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
-          </a>
+    <nav class="chapter-nav" aria-label="Chuyển nhanh tới từng phần video">
+      <a class="chapter-pill" href="#phan-1"><span class="roman">I</span> Sự kiện lịch sử</a>
+      <a class="chapter-pill" href="#phan-2"><span class="roman">II</span> Dựng phim mô phỏng</a>
+      <a class="chapter-pill" href="#phan-3"><span class="roman">III</span> Nhân chứng sống</a>
+    </nav>
+
+    <section class="screening-list" aria-label="Danh sách video tư liệu">
+      <article class="plate" id="phan-1">
+        <div class="plate-inner">
+          <div class="plate-header">
+            <span class="roman-badge" aria-hidden="true">I</span>
+            <div class="plate-title-group">
+              <p class="part-label">Tư liệu 1 trên 3</p>
+              <h2 class="plate-title">Thông tin về sự kiện lịch sử</h2>
+            </div>
+          </div>
+          <div class="stage-wrap">
+            <div class="stage" data-video-id="RO9MnZtPu54" data-title="Thông tin về sự kiện lịch sử">
+              <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
+                <img src="https://i.ytimg.com/vi/RO9MnZtPu54/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử" loading="eager">
+                <span class="play-medallion" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div class="plate-footer">
+            <span class="tap-cue">Chạm khung hình để phát tại chỗ</span>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=RO9MnZtPu54" target="_blank" rel="noopener noreferrer">
+              Mở trên YouTube
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
+            </a>
+          </div>
         </div>
       </article>
 
-      <article class="video-item">
-        <div class="item-header">
-          <span class="seq-num">2</span>
-          <h2 class="item-title">Dựng phim mô phỏng</h2>
-        </div>
-        <div class="stage" data-video-id="AgbYJvGLWLg" data-title="Dựng phim mô phỏng">
-          <button type="button" class="poster-btn" aria-label="Phát video: Dựng phim mô phỏng">
-            <img src="https://i.ytimg.com/vi/AgbYJvGLWLg/hqdefault.jpg" alt="Khung hình video Dựng phim mô phỏng" loading="lazy">
-            <span class="play-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </span>
-          </button>
-        </div>
-        <div class="item-footer">
-          <span class="hint-text">Phần 2 / 3</span>
-          <a class="yt-link" href="https://www.youtube.com/watch?v=AgbYJvGLWLg" target="_blank" rel="noopener noreferrer">
-            Mở trên YouTube
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
-          </a>
+      <article class="plate" id="phan-2">
+        <div class="plate-inner">
+          <div class="plate-header">
+            <span class="roman-badge" aria-hidden="true">II</span>
+            <div class="plate-title-group">
+              <p class="part-label">Tư liệu 2 trên 3</p>
+              <h2 class="plate-title">Dựng phim mô phỏng</h2>
+            </div>
+          </div>
+          <div class="stage-wrap">
+            <div class="stage" data-video-id="AgbYJvGLWLg" data-title="Dựng phim mô phỏng">
+              <button type="button" class="poster-btn" aria-label="Phát video: Dựng phim mô phỏng">
+                <img src="https://i.ytimg.com/vi/AgbYJvGLWLg/hqdefault.jpg" alt="Khung hình video Dựng phim mô phỏng" loading="lazy">
+                <span class="play-medallion" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div class="plate-footer">
+            <span class="tap-cue">Chạm khung hình để phát tại chỗ</span>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=AgbYJvGLWLg" target="_blank" rel="noopener noreferrer">
+              Mở trên YouTube
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
+            </a>
+          </div>
         </div>
       </article>
 
-      <article class="video-item">
-        <div class="item-header">
-          <span class="seq-num">3</span>
-          <h2 class="item-title">Lời kể của những nhân chứng sống</h2>
-        </div>
-        <div class="stage" data-video-id="DCqJMwUzGf0" data-title="Lời kể của những nhân chứng sống">
-          <button type="button" class="poster-btn" aria-label="Phát video: Lời kể của những nhân chứng sống">
-            <img src="https://i.ytimg.com/vi/DCqJMwUzGf0/hqdefault.jpg" alt="Khung hình video Lời kể của những nhân chứng sống" loading="lazy">
-            <span class="play-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </span>
-          </button>
-        </div>
-        <div class="item-footer">
-          <span class="hint-text">Phần 3 / 3</span>
-          <a class="yt-link" href="https://www.youtube.com/watch?v=DCqJMwUzGf0" target="_blank" rel="noopener noreferrer">
-            Mở trên YouTube
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
-          </a>
+      <article class="plate" id="phan-3">
+        <div class="plate-inner">
+          <div class="plate-header">
+            <span class="roman-badge" aria-hidden="true">III</span>
+            <div class="plate-title-group">
+              <p class="part-label">Tư liệu 3 trên 3</p>
+              <h2 class="plate-title">Lời kể của những nhân chứng sống</h2>
+            </div>
+          </div>
+          <div class="stage-wrap">
+            <div class="stage" data-video-id="DCqJMwUzGf0" data-title="Lời kể của những nhân chứng sống">
+              <button type="button" class="poster-btn" aria-label="Phát video: Lời kể của những nhân chứng sống">
+                <img src="https://i.ytimg.com/vi/DCqJMwUzGf0/hqdefault.jpg" alt="Khung hình video Lời kể của những nhân chứng sống" loading="lazy">
+                <span class="play-medallion" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div class="plate-footer">
+            <span class="tap-cue">Chạm khung hình để phát tại chỗ</span>
+            <a class="yt-btn" href="https://www.youtube.com/watch?v=DCqJMwUzGf0" target="_blank" rel="noopener noreferrer">
+              Mở trên YouTube
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
+            </a>
+          </div>
         </div>
       </article>
     </section>

@@ -4,19 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Chiến dịch Điện Biên Phủ trên không (1972) — Tư liệu video</title>
+  <meta name="theme-color" content="#090B0F">
+  <title>Chiến dịch Điện Biên Phủ trên không (1972) — Tư liệu lịch sử</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Spectral:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #121820;
-      --bg-panel: #1A232E;
-      --border-line: #2B394A;
-      --text-primary: #F2EFE9;
-      --text-secondary: #9FB1C3;
-      --accent-gold: #DCA63E;
-      --accent-red: #C5372A;
+      --bg-obsidian: #090B0F;
+      --gold: #DFBE76;
+      --gold-soft: rgba(223, 190, 118, 0.28);
+      --ivory: #F6F2E9;
+      --silver: #A4A6AD;
+      --hairline: rgba(246, 242, 233, 0.09);
+      --shadow-deep: 0 28px 64px rgba(0, 0, 0, 0.62);
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -26,75 +28,134 @@
     }
 
     body {
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(ellipse 85% 44% at 50% -6%, rgba(223, 190, 118, 0.16) 0%, rgba(223, 190, 118, 0.03) 48%, transparent 75%),
+        radial-gradient(circle at 50% 100%, rgba(158, 42, 43, 0.09) 0%, transparent 55%);
+      color: var(--ivory);
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 44px 18px 64px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 0;
     }
 
     .container {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 640px;
+      max-width: 720px;
     }
 
     .masthead {
-      border-left: 3px solid var(--accent-gold);
-      padding-left: 16px;
-      margin-bottom: 26px;
+      text-align: center;
+      margin-bottom: 34px;
+      animation: settleIn 0.8s var(--ease-silk) both;
     }
 
-    .date-line {
-      color: var(--accent-gold);
-      font-size: 0.875rem;
-      font-weight: 500;
-      margin-bottom: 4px;
+    .emblem-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .emblem-line {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.7;
+    }
+
+    .emblem-star {
+      width: 18px;
+      height: 18px;
+      fill: var(--gold);
+      filter: drop-shadow(0 0 10px rgba(223, 190, 118, 0.35));
+    }
+
+    .date-stamp {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 1.02rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-family: 'Spectral', Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1.55rem, 5.2vw, 2.05rem);
-      line-height: 1.22;
-      color: var(--text-primary);
-      margin-bottom: 8px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.95rem, 6.2vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--ivory);
+      margin-bottom: 14px;
     }
 
-    .intro {
-      color: var(--text-secondary);
-      font-size: 0.925rem;
-      max-width: 58ch;
+    .epigraph {
+      color: var(--silver);
+      font-size: 0.94rem;
+      font-weight: 300;
+      max-width: 46ch;
+      margin: 0 auto;
     }
 
-    .video-item {
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border-line);
+    .plate {
+      border-radius: 16px;
+      padding: 1px;
+      background: linear-gradient(160deg, rgba(223, 190, 118, 0.38) 0%, rgba(246, 242, 233, 0.09) 40%, rgba(246, 242, 233, 0.04) 100%);
+      box-shadow: var(--shadow-deep);
+      animation: settleIn 0.85s var(--ease-silk) 0.12s both;
+    }
+
+    .plate-inner {
+      background: linear-gradient(180deg, #141922 0%, #0E1218 100%);
+      border-radius: 15px;
+      padding: 24px 20px 18px;
+    }
+
+    .plate-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .plate-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.28rem, 4.2vw, 1.55rem);
+      line-height: 1.28;
+      color: var(--ivory);
+    }
+
+    .stage-wrap {
       border-radius: 10px;
       overflow: hidden;
-    }
-
-    .item-header {
-      padding: 16px 18px 14px;
-    }
-
-    .item-title {
-      font-family: 'Spectral', Georgia, serif;
-      font-weight: 600;
-      font-size: 1.25rem;
-      line-height: 1.3;
-      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: #050608;
     }
 
     .stage {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background-color: #0B0F14;
+      background-color: #050608;
       overflow: hidden;
     }
 
@@ -113,7 +174,7 @@
       height: 100%;
       border: 0;
       padding: 0;
-      background: #0B0F14;
+      background: #050608;
       cursor: pointer;
       display: block;
     }
@@ -123,89 +184,135 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: brightness(0.88) contrast(1.04);
-      transition: filter 0.2s ease;
+      transform: scale(1.01);
+      filter: brightness(0.84) contrast(1.06) saturate(0.94);
+      transition: transform 0.65s var(--ease-silk), filter 0.35s ease;
+    }
+
+    .poster-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(9, 11, 15, 0.1) 25%, rgba(9, 11, 15, 0.56) 100%),
+        linear-gradient(180deg, transparent 58%, rgba(9, 11, 15, 0.72) 100%);
+      pointer-events: none;
     }
 
     .poster-btn:hover img,
     .poster-btn:focus-visible img {
-      filter: brightness(0.98) contrast(1.04);
+      transform: scale(1.04);
+      filter: brightness(0.94) contrast(1.06) saturate(1.02);
     }
 
     .poster-btn:focus-visible {
-      outline: 2px solid var(--accent-gold);
+      outline: 2px solid var(--gold);
       outline-offset: -2px;
     }
 
-    .play-badge {
+    .play-medallion {
       position: absolute;
       left: 50%;
       top: 50%;
+      z-index: 2;
       transform: translate(-50%, -50%);
-      width: 68px;
-      height: 48px;
-      border-radius: 10px;
-      background-color: rgba(197, 55, 42, 0.94);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(12, 15, 22, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(223, 190, 118, 0.8);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6), 0 0 0 6px rgba(223, 190, 118, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.18s ease, background-color 0.18s ease;
+      transition: transform 0.3s var(--ease-silk), background-color 0.25s ease, box-shadow 0.3s ease;
     }
 
-    .poster-btn:hover .play-badge {
-      transform: translate(-50%, -50%) scale(1.06);
-      background-color: #D83E30;
+    .poster-btn:hover .play-medallion {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(223, 190, 118, 0.22);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.68), 0 0 0 10px rgba(223, 190, 118, 0.12);
     }
 
-    .play-badge svg {
-      width: 25px;
-      height: 25px;
-      fill: #FFFFFF;
-      margin-left: 2px;
+    .play-medallion svg {
+      width: 26px;
+      height: 26px;
+      fill: var(--ivory);
+      margin-left: 3px;
     }
 
-    .item-footer {
+    .plate-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 18px;
-      border-top: 1px solid var(--border-line);
-      background-color: rgba(11, 15, 20, 0.35);
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--hairline);
     }
 
-    .hint-text {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+    .duration-note {
+      font-size: 0.83rem;
+      color: var(--silver);
+      font-weight: 300;
     }
 
-    .yt-link {
+    .yt-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      color: var(--accent-gold);
+      gap: 7px;
+      padding: 8px 15px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(223, 190, 118, 0.07);
+      color: var(--gold);
       text-decoration: none;
-      font-size: 0.86rem;
+      font-size: 0.83rem;
       font-weight: 500;
-      padding: 4px 0;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      white-space: nowrap;
     }
 
-    .yt-link:hover,
-    .yt-link:focus-visible {
-      text-decoration: underline;
+    .yt-btn:hover,
+    .yt-btn:focus-visible {
+      background: rgba(223, 190, 118, 0.18);
+      border-color: var(--gold);
+      color: var(--ivory);
+      outline: none;
     }
 
-    .yt-link svg {
-      width: 15px;
-      height: 15px;
+    .yt-btn svg {
+      width: 14px;
+      height: 14px;
       fill: currentColor;
       flex-shrink: 0;
     }
 
+    @keyframes settleIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 600px) {
+      .plate-inner {
+        padding: 28px 28px 22px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .poster-btn img,
-      .play-badge {
+      .masthead, .plate {
+        animation: none;
+      }
+      .poster-btn img, .play-medallion, .yt-btn {
         transition: none;
       }
     }
@@ -214,29 +321,38 @@
 <body>
   <main class="container">
     <header class="masthead">
-      <p class="date-line">Tháng 12 năm 1972</p>
+      <div class="emblem-row" aria-hidden="true">
+        <span class="emblem-line"></span>
+        <svg class="emblem-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+        <span class="emblem-line"></span>
+      </div>
+      <p class="date-stamp">Tháng 12 năm 1972</p>
       <h1>Chiến dịch Điện Biên Phủ trên không</h1>
-      <p class="intro">Chạm vào khung hình bên dưới để phát video trực tiếp hoặc mở bằng ứng dụng YouTube.</p>
+      <p class="epigraph">Hồ sơ tư liệu toàn cảnh 12 ngày đêm bảo vệ bầu trời Hà Nội và Hải Phòng.</p>
     </header>
 
-    <article class="video-item">
-      <div class="item-header">
-        <h2 class="item-title">Thông tin về sự kiện lịch sử</h2>
-      </div>
-      <div class="stage" id="playerStage" data-video-id="aQLz6uG0BFs" data-title="Thông tin về sự kiện lịch sử">
-        <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
-          <img src="https://i.ytimg.com/vi/aQLz6uG0BFs/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử">
-          <span class="play-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          </span>
-        </button>
-      </div>
-      <div class="item-footer">
-        <span class="hint-text">Thời lượng: ~40 phút</span>
-        <a class="yt-link" href="https://www.youtube.com/watch?v=aQLz6uG0BFs" target="_blank" rel="noopener noreferrer">
-          Mở trên YouTube
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
-        </a>
+    <article class="plate">
+      <div class="plate-inner">
+        <div class="plate-header">
+          <h2 class="plate-title">Thông tin về sự kiện lịch sử</h2>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage" id="playerStage" data-video-id="aQLz6uG0BFs" data-title="Thông tin về sự kiện lịch sử">
+            <button type="button" class="poster-btn" aria-label="Phát video: Thông tin về sự kiện lịch sử">
+              <img src="https://i.ytimg.com/vi/aQLz6uG0BFs/hqdefault.jpg" alt="Khung hình video Thông tin về sự kiện lịch sử">
+              <span class="play-medallion" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+            </button>
+          </div>
+        </div>
+        <div class="plate-footer">
+          <span class="duration-note">Thời lượng khoảng 40 phút</span>
+          <a class="yt-btn" href="https://www.youtube.com/watch?v=aQLz6uG0BFs" target="_blank" rel="noopener noreferrer">
+            Mở trên YouTube
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm5 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z"/></svg>
+          </a>
+        </div>
       </div>
     </article>
   </main>
