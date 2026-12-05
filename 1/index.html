@@ -48,22 +48,42 @@
       position: relative;
     }
 
+    /* Full-page living atmospheric sky glows */
+    .sky-glow {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(45% 40% at 22% 18%, rgba(201, 170, 110, 0.14), transparent 70%),
+        radial-gradient(42% 38% at 78% 76%, rgba(184, 59, 46, 0.14), transparent 72%),
+        radial-gradient(36% 32% at 68% 22%, rgba(214, 152, 84, 0.09), transparent 68%);
+      animation: skyDrift 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes skyDrift {
+      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+      50% { transform: translate3d(2.5%, 1.5%, 0) scale(1.04); }
+      100% { transform: translate3d(-1%, 2.5%, 0) scale(1.02); }
+    }
+
     /* Full-page ambient cursor light */
     .ambient-light {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
       background: radial-gradient(
-        620px circle at var(--cx) var(--cy),
-        rgba(201, 170, 110, 0.11),
-        rgba(184, 59, 46, 0.03) 42%,
+        520px circle at var(--cx) var(--cy),
+        rgba(201, 170, 110, 0.16),
+        rgba(184, 59, 46, 0.05) 45%,
         transparent 72%
       );
       transition: opacity 0.4s ease;
     }
 
-    /* Interactive dust & constellation canvas */
+    /* Interactive radar, searchlights, embers & contrail canvas */
     #bgCanvas {
       position: fixed;
       inset: 0;
@@ -367,7 +387,9 @@
       position: relative;
       border-radius: 6px;
       padding: 18px 15px 16px;
-      background-color: var(--surface);
+      background-color: rgba(24, 22, 19, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--rule);
       scroll-margin-top: 24px;
       transform-style: preserve-3d;
@@ -657,12 +679,13 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      #bgCanvas, .cursor-ring, .cursor-dot, .ambient-light { display: none; }
+      #bgCanvas, .cursor-ring, .cursor-dot, .ambient-light, .sky-glow { display: none; }
       * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
+  <div class="sky-glow" aria-hidden="true"></div>
   <div class="ambient-light" aria-hidden="true"></div>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
   <div class="grain-layer" aria-hidden="true"></div>
@@ -927,14 +950,47 @@
         });
       }
 
-      /* 5. Full-Page Interactive Dust Motes, Cursor Wake & Click Ripples */
+      /* 5. Full-Page Living Air-Defense Sky: Searchlights, Radar Sweep, Embers & Cursor Contrail */
       var canvas = document.getElementById('bgCanvas');
       var ctx = canvas ? canvas.getContext('2d') : null;
       if (!ctx) return;
 
       var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var particles = [];
+      var embers = [];
+      var blips = [];
       var ripples = [];
+      var trail = [];
+      var radarAngle = -Math.PI * 0.35;
+      var parallax = { x: 0, y: 0 };
+      var startTime = performance.now();
+
+      function initScene() {
+        var emberCount = Math.min(72, Math.max(34, Math.floor((W * H) / 17000)));
+        embers = [];
+        for (var i = 0; i < emberCount; i++) {
+          var isWarmRed = Math.random() < 0.24;
+          embers.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -(0.22 + Math.random() * 0.55),
+            r: 1.1 + Math.random() * 2.1,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.015 + Math.random() * 0.025,
+            baseAlpha: 0.28 + Math.random() * 0.42,
+            color: isWarmRed ? '214, 92, 66' : '216, 184, 118'
+          });
+        }
+        blips = [];
+        var maxRad = Math.min(W, H) * 0.48;
+        for (var j = 0; j < 7; j++) {
+          blips.push({
+            ang: (j / 7) * Math.PI * 2 + Math.random() * 0.6,
+            dist: maxRad * (0.28 + Math.random() * 0.66),
+            glow: 0
+          });
+        }
+      }
 
       function resize() {
         W = window.innerWidth;
@@ -942,29 +998,42 @@
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var count = Math.min(54, Math.max(24, Math.floor((W * H) / 26000)));
-        if (particles.length === 0) {
-          for (var i = 0; i < count; i++) {
-            particles.push({
-              x: Math.random() * W,
-              y: Math.random() * H,
-              vx: (Math.random() - 0.5) * 0.28,
-              vy: (Math.random() - 0.5) * 0.28,
-              r: 1 + Math.random() * 1.4,
-              baseAlpha: 0.14 + Math.random() * 0.22
-            });
-          }
-        }
+        initScene();
       }
       resize();
       window.addEventListener('resize', resize, { passive: true });
 
-      window.addEventListener('pointerdown', function (e) {
-        ripples.push({ x: e.clientX, y: e.clientY, r: 4, maxR: 86, alpha: 0.42 });
+      window.addEventListener('pointermove', function (e) {
+        trail.push({ x: e.clientX, y: e.clientY, life: 1 });
+        if (trail.length > 26) trail.shift();
       }, { passive: true });
 
-      function tick() {
+      window.addEventListener('pointerdown', function (e) {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 5, maxR: 115, alpha: 0.55 });
+        ripples.push({ x: e.clientX, y: e.clientY, r: 2, maxR: 64, alpha: 0.38 });
+      }, { passive: true });
+
+      function drawSearchlight(originX, originY, angle, length, spread, alpha) {
+        var x1 = originX + Math.cos(angle - spread) * length;
+        var y1 = originY + Math.sin(angle - spread) * length;
+        var x2 = originX + Math.cos(angle + spread) * length;
+        var y2 = originY + Math.sin(angle + spread) * length;
+        var grad = ctx.createLinearGradient(originX, originY, originX + Math.cos(angle) * length, originY + Math.sin(angle) * length);
+        grad.addColorStop(0, 'rgba(222, 192, 132,' + alpha.toFixed(3) + ')');
+        grad.addColorStop(0.55, 'rgba(201, 170, 110,' + (alpha * 0.35).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(201, 170, 110, 0)');
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      function tick(now) {
         if (!document.hidden) {
+          var t = (now - startTime) * 0.001;
           ctx.clearRect(0, 0, W, H);
 
           /* Smooth trailing custom cursor ring */
@@ -974,79 +1043,196 @@
             ringEl.style.transform = 'translate3d(' + ringPos.x.toFixed(1) + 'px,' + ringPos.y.toFixed(1) + 'px,0)';
           }
 
-          /* Update & draw reactive particles */
+          /* Gentle parallax toward cursor */
+          var targetPx = mouse.active ? ((mouse.x / Math.max(1, W)) - 0.5) * 28 : Math.sin(t * 0.3) * 10;
+          var targetPy = mouse.active ? ((mouse.y / Math.max(1, H)) - 0.5) * 20 : Math.cos(t * 0.25) * 8;
+          parallax.x += (targetPx - parallax.x) * 0.04;
+          parallax.y += (targetPy - parallax.y) * 0.04;
+
+          /* A. Sweeping Air-Defense Searchlights from bottom horizon */
+          var beamLen = Math.hypot(W, H) * 1.15;
+          var a1 = -Math.PI * 0.58 + Math.sin(t * 0.34) * 0.28 + parallax.x * 0.004;
+          var a2 = -Math.PI * 0.38 + Math.cos(t * 0.27 + 1.2) * 0.32 + parallax.x * 0.003;
+          var a3 = -Math.PI * 0.49 + Math.sin(t * 0.21 + 2.4) * 0.24 - parallax.x * 0.002;
+          drawSearchlight(W * 0.14, H + 40, a1, beamLen, 0.085, 0.095);
+          drawSearchlight(W * 0.86, H + 40, a2, beamLen, 0.09, 0.09);
+          drawSearchlight(W * 0.52, H + 60, a3, beamLen * 0.9, 0.065, 0.065);
+
+          /* B. Vintage Air-Defense Radar Scope & Rotating Sweep */
+          var rcx = (W > 960 ? W * 0.84 : W * 0.5) - parallax.x * 0.7;
+          var rcy = (W > 960 ? H * 0.34 : H * 0.24) - parallax.y * 0.7;
+          var maxR = Math.min(W, H) * (W > 960 ? 0.42 : 0.56);
+
+          ctx.save();
+          ctx.translate(rcx, rcy);
+
+          /* Concentric radar rings */
+          ctx.lineWidth = 1;
+          for (var rStep = 1; rStep <= 4; rStep++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, (maxR / 4) * rStep, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(201, 170, 110,' + (rStep === 4 ? 0.14 : 0.09) + ')';
+            ctx.stroke();
+          }
+
+          /* Crosshair axes */
+          ctx.beginPath();
+          ctx.moveTo(-maxR, 0); ctx.lineTo(maxR, 0);
+          ctx.moveTo(0, -maxR); ctx.lineTo(0, maxR);
+          ctx.strokeStyle = 'rgba(201, 170, 110, 0.075)';
+          ctx.stroke();
+
+          /* Subtle outer degree ticks */
+          for (var deg = 0; deg < 36; deg++) {
+            var rad = (deg / 36) * Math.PI * 2;
+            var tickLen = deg % 3 === 0 ? 8 : 4;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(rad) * (maxR - tickLen), Math.sin(rad) * (maxR - tickLen));
+            ctx.lineTo(Math.cos(rad) * maxR, Math.sin(rad) * maxR);
+            ctx.strokeStyle = 'rgba(201, 170, 110, 0.16)';
+            ctx.stroke();
+          }
+
+          /* Rotating phosphor radar sweep cone */
+          radarAngle = (radarAngle + 0.0095) % (Math.PI * 2);
+          var sweepSpan = 0.58;
+          for (var s = 0; s < 14; s++) {
+            var frac = s / 14;
+            var segStart = radarAngle - sweepSpan * (1 - frac);
+            var segEnd = radarAngle - sweepSpan * (1 - (s + 1) / 14);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, maxR, segStart, segEnd);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(201, 170, 110,' + (frac * frac * 0.095).toFixed(4) + ')';
+            ctx.fill();
+          }
+
+          /* Bright leading sweep needle */
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(radarAngle) * maxR, Math.sin(radarAngle) * maxR);
+          ctx.strokeStyle = 'rgba(223, 196, 136, 0.34)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          /* Radar blips illuminated as sweep passes */
+          for (var bIdx = 0; bIdx < blips.length; bIdx++) {
+            var bl = blips[bIdx];
+            var diff = Math.atan2(Math.sin(radarAngle - bl.ang), Math.cos(radarAngle - bl.ang));
+            if (diff >= 0 && diff < 0.09) bl.glow = 1;
+            bl.glow *= 0.985;
+            if (bl.glow > 0.04) {
+              var bx = Math.cos(bl.ang) * (bl.dist * (maxR / Math.max(1, Math.min(W, H) * 0.48)));
+              var by = Math.sin(bl.ang) * (bl.dist * (maxR / Math.max(1, Math.min(W, H) * 0.48)));
+              ctx.beginPath();
+              ctx.arc(bx, by, 2.4 + bl.glow * 2, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(226, 188, 114,' + (bl.glow * 0.72).toFixed(3) + ')';
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(bx, by, 6 + (1 - bl.glow) * 14, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(226, 188, 114,' + (bl.glow * 0.32).toFixed(3) + ')';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          /* C. Rising Glowing Embers & Cursor Interaction */
           var nearCursor = [];
-          for (var i = 0; i < particles.length; i++) {
-            var p = particles[i];
+          for (var i = 0; i < embers.length; i++) {
+            var p = embers[i];
+            p.phase += p.speed;
             if (mouse.active) {
               var dx = p.x - mouse.x;
               var dy = p.y - mouse.y;
               var dist = Math.sqrt(dx * dx + dy * dy);
-              if (dist < 165 && dist > 1) {
-                var force = (165 - dist) / 165;
-                p.vx += (dx / dist) * force * 0.085;
-                p.vy += (dy / dist) * force * 0.085;
+              if (dist < 175 && dist > 1) {
+                var force = (175 - dist) / 175;
+                p.vx += (dx / dist) * force * 0.12;
+                p.vy += (dy / dist) * force * 0.12;
                 nearCursor.push({ p: p, dist: dist });
               }
             }
-            p.vx *= 0.965;
-            p.vy *= 0.965;
-            p.x += p.vx + (Math.sin(p.y * 0.008) * 0.08);
-            p.y += p.vy - 0.06;
+            p.vx *= 0.96;
+            p.vy = p.vy * 0.96 - 0.015;
+            p.x += p.vx + Math.sin(p.phase) * 0.28;
+            p.y += p.vy;
 
-            if (p.x < -10) p.x = W + 10;
-            if (p.x > W + 10) p.x = -10;
-            if (p.y < -10) p.y = H + 10;
-            if (p.y > H + 10) p.y = -10;
+            if (p.x < -12) p.x = W + 12;
+            if (p.x > W + 12) p.x = -12;
+            if (p.y < -12) { p.y = H + 12; p.x = Math.random() * W; p.vy = -(0.22 + Math.random() * 0.55); }
+            if (p.y > H + 16) p.y = -10;
 
+            var flicker = 0.75 + Math.sin(p.phase * 1.7) * 0.25;
             var glowBoost = 0;
             if (mouse.active) {
               var md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-              if (md < 180) glowBoost = (1 - md / 180) * 0.55;
+              if (md < 185) glowBoost = (1 - md / 185) * 0.55;
             }
+            var alpha = Math.min(0.95, p.baseAlpha * flicker + glowBoost);
+
+            /* Soft halo */
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r + glowBoost * 0.8, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(201, 170, 110,' + (p.baseAlpha + glowBoost).toFixed(3) + ')';
+            ctx.arc(p.x, p.y, (p.r + glowBoost * 1.2) * 3.1, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + p.color + ',' + (alpha * 0.16).toFixed(3) + ')';
+            ctx.fill();
+
+            /* Core spark */
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + glowBoost * 0.7, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + p.color + ',' + alpha.toFixed(3) + ')';
             ctx.fill();
           }
 
-          /* Delicate hairline threads near cursor */
+          /* Fine luminous threads near cursor */
           for (var a = 0; a < nearCursor.length; a++) {
             var itemA = nearCursor[a];
             ctx.beginPath();
             ctx.moveTo(itemA.p.x, itemA.p.y);
             ctx.lineTo(mouse.x, mouse.y);
-            ctx.strokeStyle = 'rgba(201, 170, 110,' + ((1 - itemA.dist / 165) * 0.16).toFixed(3) + ')';
-            ctx.lineWidth = 0.7;
+            ctx.strokeStyle = 'rgba(201, 170, 110,' + ((1 - itemA.dist / 175) * 0.22).toFixed(3) + ')';
+            ctx.lineWidth = 0.75;
             ctx.stroke();
+          }
 
-            for (var b = a + 1; b < nearCursor.length; b++) {
-              var itemB = nearCursor[b];
-              var pd = Math.hypot(itemA.p.x - itemB.p.x, itemA.p.y - itemB.p.y);
-              if (pd < 110) {
-                ctx.beginPath();
-                ctx.moveTo(itemA.p.x, itemA.p.y);
-                ctx.lineTo(itemB.p.x, itemB.p.y);
-                ctx.strokeStyle = 'rgba(239, 236, 228,' + ((1 - pd / 110) * 0.12).toFixed(3) + ')';
-                ctx.lineWidth = 0.6;
-                ctx.stroke();
+          /* D. Silky Flight Contrail Ribbon following pointer */
+          if (trail.length > 1) {
+            for (var tr = trail.length - 1; tr >= 1; tr--) {
+              var cur = trail[tr];
+              var prev = trail[tr - 1];
+              cur.life -= 0.045;
+              if (cur.life <= 0) {
+                trail.splice(tr, 1);
+                continue;
               }
+              ctx.beginPath();
+              ctx.moveTo(prev.x, prev.y);
+              ctx.lineTo(cur.x, cur.y);
+              ctx.strokeStyle = 'rgba(223, 190, 118,' + (cur.life * 0.32).toFixed(3) + ')';
+              ctx.lineWidth = cur.life * 2.2;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+            if (trail[0]) {
+              trail[0].life -= 0.045;
+              if (trail[0].life <= 0) trail.shift();
             }
           }
 
-          /* Click/tap ripples anywhere on page */
+          /* E. Click/tap radar pulse ripples anywhere on page */
           for (var k = ripples.length - 1; k >= 0; k--) {
             var rp = ripples[k];
-            rp.r += (rp.maxR - rp.r) * 0.12 + 1.1;
-            rp.alpha *= 0.91;
+            rp.r += (rp.maxR - rp.r) * 0.1 + 1.2;
+            rp.alpha *= 0.92;
             if (rp.alpha < 0.015) {
               ripples.splice(k, 1);
               continue;
             }
             ctx.beginPath();
             ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(201, 170, 110,' + rp.alpha.toFixed(3) + ')';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(216, 184, 118,' + rp.alpha.toFixed(3) + ')';
+            ctx.lineWidth = 1.2;
             ctx.stroke();
           }
         }
