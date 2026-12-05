@@ -164,31 +164,13 @@
       to   { transform: rotate(360deg); }
     }
 
-    .embers {
-      position: absolute;
+    #netCanvas {
+      position: fixed;
       inset: 0;
-    }
-
-    .ember {
-      position: absolute;
-      bottom: -16px;
-      left: var(--x);
-      width: var(--s);
-      height: var(--s);
-      border-radius: 50%;
-      background: var(--c, #DFBE7B);
-      box-shadow: 0 0 8px var(--c, rgba(223, 190, 123, 0.7));
-      opacity: 0;
-      animation: emberRise var(--d) linear var(--delay) infinite;
-      will-change: transform, opacity;
-    }
-
-    @keyframes emberRise {
-      0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
-      12%  { opacity: var(--o, 0.75); }
-      55%  { transform: translate3d(var(--drift, 18px), -55vh, 0) scale(1); opacity: var(--o, 0.65); }
-      90%  { opacity: 0.25; }
-      100% { transform: translate3d(calc(var(--drift, 18px) * -0.5), -110vh, 0) scale(0.5); opacity: 0; }
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
     }
 
     .tap-ripple {
@@ -660,28 +642,8 @@
         </g>
       </svg>
     </div>
-
-    <div class="embers">
-      <span class="ember" style="--x:6%;--s:3px;--d:14s;--delay:-2s;--drift:24px;--o:0.75"></span>
-      <span class="ember" style="--x:12%;--s:2px;--d:18s;--delay:-9s;--drift:-18px;--o:0.55;--c:#D6644A"></span>
-      <span class="ember" style="--x:19%;--s:3.5px;--d:16s;--delay:-5s;--drift:28px;--o:0.8"></span>
-      <span class="ember" style="--x:26%;--s:2px;--d:21s;--delay:-14s;--drift:-22px;--o:0.55"></span>
-      <span class="ember" style="--x:33%;--s:3px;--d:15s;--delay:-7s;--drift:16px;--o:0.7;--c:#D6644A"></span>
-      <span class="ember" style="--x:41%;--s:2.5px;--d:19s;--delay:-3s;--drift:-24px;--o:0.65"></span>
-      <span class="ember" style="--x:49%;--s:3px;--d:17s;--delay:-11s;--drift:20px;--o:0.7"></span>
-      <span class="ember" style="--x:56%;--s:2px;--d:22s;--delay:-6s;--drift:-16px;--o:0.55;--c:#D6644A"></span>
-      <span class="ember" style="--x:64%;--s:3.5px;--d:15s;--delay:-12s;--drift:26px;--o:0.8"></span>
-      <span class="ember" style="--x:71%;--s:2.5px;--d:20s;--delay:-4s;--drift:-20px;--o:0.65"></span>
-      <span class="ember" style="--x:78%;--s:3px;--d:16s;--delay:-10s;--drift:22px;--o:0.75;--c:#D6644A"></span>
-      <span class="ember" style="--x:84%;--s:2px;--d:18s;--delay:-1s;--drift:-18px;--o:0.6"></span>
-      <span class="ember" style="--x:90%;--s:3.5px;--d:14s;--delay:-8s;--drift:18px;--o:0.8"></span>
-      <span class="ember" style="--x:95%;--s:2.5px;--d:19s;--delay:-15s;--drift:-24px;--o:0.6"></span>
-      <span class="ember" style="--x:15%;--s:2.5px;--d:23s;--delay:-17s;--drift:30px;--o:0.6"></span>
-      <span class="ember" style="--x:46%;--s:2px;--d:16s;--delay:-13s;--drift:-22px;--o:0.55"></span>
-      <span class="ember" style="--x:68%;--s:3px;--d:21s;--delay:-19s;--drift:24px;--o:0.7"></span>
-      <span class="ember" style="--x:87%;--s:2.5px;--d:17s;--delay:-6s;--drift:-15px;--o:0.65;--c:#D6644A"></span>
-    </div>
   </div>
+  <canvas id="netCanvas" aria-hidden="true"></canvas>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
   <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
   <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
@@ -769,6 +731,151 @@
         document.body.appendChild(el);
         setTimeout(function () { el.remove(); }, 680);
       }, { passive: true });
+
+      (function () {
+        var canvas = document.getElementById('netCanvas');
+        var ctx = canvas ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+
+        var W = 0, H = 0;
+        var nodes = [];
+        var ptr = { x: -9999, y: -9999, active: false };
+        var LINK_DIST = 120;
+        var LINK_DIST_SQ = LINK_DIST * LINK_DIST;
+        var PTR_DIST = 175;
+        var PTR_DIST_SQ = PTR_DIST * PTR_DIST;
+
+        function initNodes() {
+          var count = Math.min(48, Math.max(24, Math.floor((W * H) / 28000)));
+          nodes = [];
+          for (var i = 0; i < count; i++) {
+            nodes.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.5) * 0.45,
+              vy: (Math.random() - 0.5) * 0.45,
+              r: 1.4 + Math.random() * 1.1,
+              warm: Math.random() < 0.22
+            });
+          }
+        }
+
+        function resize() {
+          W = window.innerWidth;
+          H = window.innerHeight;
+          canvas.width = W;
+          canvas.height = H;
+          initNodes();
+        }
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        window.addEventListener('pointermove', function (e) {
+          ptr.x = e.clientX;
+          ptr.y = e.clientY;
+          ptr.active = true;
+        }, { passive: true });
+
+        document.addEventListener('pointerleave', function () {
+          ptr.active = false;
+        });
+
+        window.addEventListener('pointerdown', function (e) {
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            var dx = n.x - e.clientX;
+            var dy = n.y - e.clientY;
+            var d2 = dx * dx + dy * dy;
+            if (d2 < 32000 && d2 > 4) {
+              var d = Math.sqrt(d2);
+              var push = (1 - d / 180) * 2.8;
+              n.vx += (dx / d) * push;
+              n.vy += (dy / d) * push;
+            }
+          }
+        }, { passive: true });
+
+        function loop() {
+          if (!document.hidden) {
+            ctx.clearRect(0, 0, W, H);
+            var len = nodes.length;
+
+            for (var i = 0; i < len; i++) {
+              var n = nodes[i];
+              n.x += n.vx;
+              n.y += n.vy;
+
+              var speed = n.vx * n.vx + n.vy * n.vy;
+              if (speed > 0.36) {
+                n.vx *= 0.96;
+                n.vy *= 0.96;
+              }
+
+              if (n.x < 0) { n.x = 0; n.vx = Math.abs(n.vx); }
+              else if (n.x > W) { n.x = W; n.vx = -Math.abs(n.vx); }
+              if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); }
+              else if (n.y > H) { n.y = H; n.vy = -Math.abs(n.vy); }
+
+              var boost = 0;
+              if (ptr.active) {
+                var mdx = n.x - ptr.x;
+                var mdy = n.y - ptr.y;
+                var md2 = mdx * mdx + mdy * mdy;
+                if (md2 < PTR_DIST_SQ) {
+                  var md = Math.sqrt(md2);
+                  var ratio = 1 - md / PTR_DIST;
+                  boost = ratio;
+                  ctx.beginPath();
+                  ctx.moveTo(n.x, n.y);
+                  ctx.lineTo(ptr.x, ptr.y);
+                  ctx.strokeStyle = 'rgba(222, 188, 122,' + (ratio * 0.55).toFixed(2) + ')';
+                  ctx.lineWidth = 0.95;
+                  ctx.stroke();
+
+                  if (md > 36) {
+                    n.x -= (mdx / md) * ratio * 0.25;
+                    n.y -= (mdy / md) * ratio * 0.25;
+                  }
+                }
+              }
+
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.r + boost * 1.1, 0, Math.PI * 2);
+              var alpha = Math.min(0.95, 0.42 + boost * 0.52);
+              ctx.fillStyle = n.warm
+                ? 'rgba(218, 100, 74,' + alpha.toFixed(2) + ')'
+                : 'rgba(226, 198, 140,' + alpha.toFixed(2) + ')';
+              ctx.fill();
+            }
+
+            ctx.lineWidth = 0.75;
+            for (var a = 0; a < len; a++) {
+              var na = nodes[a];
+              for (var b = a + 1; b < len; b++) {
+                var nb = nodes[b];
+                var dx = na.x - nb.x;
+                var dy = na.y - nb.y;
+                var d2 = dx * dx + dy * dy;
+                if (d2 < LINK_DIST_SQ) {
+                  var op = (1 - Math.sqrt(d2) / LINK_DIST) * 0.28;
+                  if (ptr.active) {
+                    var cx = (na.x + nb.x) * 0.5 - ptr.x;
+                    var cy = (na.y + nb.y) * 0.5 - ptr.y;
+                    if (cx * cx + cy * cy < PTR_DIST_SQ) op *= 2.1;
+                  }
+                  ctx.beginPath();
+                  ctx.moveTo(na.x, na.y);
+                  ctx.lineTo(nb.x, nb.y);
+                  ctx.strokeStyle = 'rgba(222, 192, 134,' + Math.min(0.65, op).toFixed(2) + ')';
+                  ctx.stroke();
+                }
+              }
+            }
+          }
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      })();
 
       var isFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       if (!isFine) return;
