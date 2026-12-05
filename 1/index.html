@@ -208,15 +208,80 @@
       margin-left: -8px;
       margin-top: -8px;
       border-radius: 50%;
-      border: 1px solid rgba(212, 178, 110, 0.6);
+      border: 1px solid rgba(212, 178, 110, 0.65);
       pointer-events: none;
       z-index: 50;
       animation: rippleOut 0.65s var(--ease) forwards;
     }
 
     @keyframes rippleOut {
-      from { transform: scale(1); opacity: 0.7; }
+      from { transform: scale(1); opacity: 0.72; }
       to   { transform: scale(7.5); opacity: 0; }
+    }
+
+    /* GPU-composited Cursor Spotlight + Smooth Custom Pointer (zero root CSS repaint) */
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 440px;
+      height: 440px;
+      margin-left: -220px;
+      margin-top: -220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 178, 110, 0.14) 0%, rgba(184, 59, 46, 0.04) 44%, transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transform: translate3d(-500px, -500px, 0);
+      will-change: transform, opacity;
+      transition: opacity 0.35s ease;
+    }
+
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0);
+      will-change: transform, opacity;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--brass);
+      transition: opacity 0.25s ease;
+    }
+
+    .cursor-ring {
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 178, 110, 0.58);
+      background: rgba(212, 178, 110, 0.04);
+      transition: width 0.25s var(--ease), height 0.25s var(--ease), margin 0.25s var(--ease), border-color 0.22s ease, background-color 0.22s ease, opacity 0.25s ease;
+    }
+
+    .cursor-ring.is-active {
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-color: var(--brass);
+      background: rgba(212, 178, 110, 0.11);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .cursor-glow, .cursor-ring, .cursor-dot { display: none; }
     }
 
     /* =====================================================
@@ -409,13 +474,39 @@
       background-color: var(--surface);
       border: 1px solid var(--rule);
       scroll-margin-top: 24px;
-      transition: border-color 0.28s ease, box-shadow 0.32s ease, transform 0.32s var(--ease);
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+      transition: border-color 0.28s ease, box-shadow 0.32s ease;
+    }
+
+    .video-block::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(212, 178, 110, 0.13),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 0;
+    }
+
+    .video-block > * {
+      position: relative;
+      z-index: 1;
     }
 
     .video-block:hover {
       border-color: var(--rule-strong);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
-      transform: translateY(-2px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-block:hover::before {
+      opacity: 1;
     }
 
     .block-head {
@@ -718,6 +809,9 @@
       <span class="ember" style="--x:87%;--s:2.5px;--d:17s;--delay:-6s;--drift:-15px;--o:0.65;--c:#D6644A"></span>
     </div>
   </div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
   <main class="shell">
     <div class="top-bar">
@@ -880,6 +974,100 @@
         document.body.appendChild(el);
         setTimeout(function () { el.remove(); }, 680);
       }, { passive: true });
+
+      /* Lightweight GPU-only Cursor Ring, Spotlight, 3D Tilt & Magnetic Pull (stops when mouse is idle!) */
+      var isFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!isFine) return;
+
+      var glowEl = document.getElementById('cursorGlow');
+      var ringEl = document.getElementById('cursorRing');
+      var dotEl = document.getElementById('cursorDot');
+      var mx = -200, my = -200, rx = -200, ry = -200, gx = -200, gy = -200;
+      var cursorRaf = 0;
+
+      function animateCursor() {
+        rx += (mx - rx) * 0.22;
+        ry += (my - ry) * 0.22;
+        gx += (mx - gx) * 0.12;
+        gy += (my - gy) * 0.12;
+        if (ringEl) ringEl.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+        if (glowEl) glowEl.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+        if (Math.abs(mx - gx) > 0.4 || Math.abs(my - gy) > 0.4 || Math.abs(mx - rx) > 0.4 || Math.abs(my - ry) > 0.4) {
+          cursorRaf = requestAnimationFrame(animateCursor);
+        } else {
+          cursorRaf = 0;
+        }
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        mx = e.clientX;
+        my = e.clientY;
+        if (dotEl) {
+          dotEl.style.opacity = '1';
+          dotEl.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+        }
+        if (ringEl) ringEl.style.opacity = '1';
+        if (glowEl) glowEl.style.opacity = '1';
+        if (!cursorRaf) cursorRaf = requestAnimationFrame(animateCursor);
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', function () {
+        if (dotEl) dotEl.style.opacity = '0';
+        if (ringEl) ringEl.style.opacity = '0';
+        if (glowEl) glowEl.style.opacity = '0';
+      });
+
+      /* Clean ring expand on links/buttons/words (NO "XEM" text on video!) */
+      if (ringEl) {
+        document.querySelectorAll('a, button:not(.poster-btn), .word-hover, .hero-date').forEach(function (el) {
+          el.addEventListener('mouseenter', function () { ringEl.classList.add('is-active'); });
+          el.addEventListener('mouseleave', function () { ringEl.classList.remove('is-active'); });
+        });
+      }
+
+      /* Smooth 3D Tilt + Specular Sheen on Video Cards (rAF-throttled) */
+      document.querySelectorAll('.video-block').forEach(function (card) {
+        var tiltPending = false;
+        var lastEv = null;
+        card.addEventListener('pointermove', function (e) {
+          lastEv = e;
+          if (tiltPending) return;
+          tiltPending = true;
+          requestAnimationFrame(function () {
+            tiltPending = false;
+            if (!lastEv) return;
+            var r = card.getBoundingClientRect();
+            var x = lastEv.clientX - r.left;
+            var y = lastEv.clientY - r.top;
+            card.style.setProperty('--mx', x.toFixed(0) + 'px');
+            card.style.setProperty('--my', y.toFixed(0) + 'px');
+            if (!card.querySelector('iframe')) {
+              var rotX = ((y / r.height) - 0.5) * -3.2;
+              var rotY = ((x / r.width) - 0.5) * 3.2;
+              card.style.transform = 'perspective(1050px) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg)';
+            }
+          });
+        }, { passive: true });
+        card.addEventListener('pointerleave', function () {
+          lastEv = null;
+          card.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease';
+          card.style.transform = 'none';
+          setTimeout(function () { card.style.transition = 'border-color 0.28s ease, box-shadow 0.32s ease'; }, 490);
+        });
+      });
+
+      /* Magnetic Pull on Chapter Links & YouTube Buttons */
+      document.querySelectorAll('.ledger-link, .yt-action').forEach(function (el) {
+        el.addEventListener('pointermove', function (e) {
+          var r = el.getBoundingClientRect();
+          var dx = (e.clientX - (r.left + r.width / 2)) * 0.14;
+          var dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
+          el.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+        }, { passive: true });
+        el.addEventListener('pointerleave', function () {
+          el.style.transform = '';
+        });
+      });
     })();
   </script>
 </body>
