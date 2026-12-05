@@ -677,11 +677,7 @@
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      #bgCanvas, .cursor-ring, .cursor-dot, .ambient-light, .sky-glow { display: none; }
-      * { transition: none !important; animation: none !important; }
-    }
+    /* Keep animations active even when OS performance mode sets prefers-reduced-motion */
   </style>
 </head>
 <body>
@@ -859,9 +855,7 @@
         });
       });
 
-      /* Skip heavy pointer FX if reduced motion */
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+      /* Always run interactive pointer & background FX as requested */
       var mouse = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.25, active: false };
       var ringPos = { x: mouse.x, y: mouse.y };
       var dotEl = document.getElementById('cursorDot');
